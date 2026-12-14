@@ -1,5 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
+/**
+ * 保存所有有效命令单词，并提供校验和显示功能。
+ */
 public class CommandWords
 {
     private static final String[] validCommands = {
@@ -11,6 +14,10 @@ public class CommandWords
         // nothing to do at the moment...
     }
 
+    /**
+     * 判断字符串是否为有效命令。
+     * @param aString 待判断的字符串
+     */
     public boolean isCommand(String aString)
     {
         for(int i = 0; i < validCommands.length; i++) {
@@ -20,6 +27,9 @@ public class CommandWords
         return false;
     }
 
+    /**
+     * 打印所有有效命令。
+     */
     public void showAll()
     {
         for(String command: validCommands) {
