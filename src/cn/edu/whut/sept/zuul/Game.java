@@ -13,10 +13,22 @@
  */
 package cn.edu.whut.sept.zuul;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public class Game
 {
     private Parser parser;
     private Room currentRoom;
+    private Map<String, CommandAction> actions;
+
+    /**
+     * 一条命令对应的处理动作。
+     */
+    private interface CommandAction
+    {
+        boolean execute(Command command);
+    }
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -24,7 +36,11 @@ public class Game
     public Game()
     {
         createRooms();
-        parser = new Parser();
+        actions = new LinkedHashMap<>();
+        actions.put("go", command -> { goRoom(command); return false; });
+        actions.put("quit", command -> quit(command));
+        actions.put("help", command -> { printHelp(); return false; });
+        parser = new Parser(actions.keySet().toArray(new String[0]));
     }
 
     /**
@@ -96,25 +112,17 @@ public class Game
      */
     private boolean processCommand(Command command)
     {
-        boolean wantToQuit = false;
-
         if(command.isUnknown()) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
+        CommandAction action = actions.get(command.getCommandWord());
+        if(action == null) {
+            System.out.println("I don't know what you mean...");
+            return false;
         }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        // else command not recognised.
-        return wantToQuit;
+        return action.execute(command);
     }
 
     // implementations of user commands:

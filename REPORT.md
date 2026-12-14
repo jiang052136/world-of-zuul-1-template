@@ -66,3 +66,31 @@ classDiagram
     Room o-- Room : exits
     Main ..> Game : 启动
 ```
+
+## 二、设计改进：命令分派
+
+原来的 `processCommand()` 用一串 `if...else` 判断命令词，每加一种新命令都要改这个方法，代码会越堆越长。
+
+改法是在 `Game` 里放一张 `actions` 表，把命令词映射到对应的处理动作：
+
+```java
+actions = new LinkedHashMap<>();
+actions.put("go", command -> { goRoom(command); return false; });
+actions.put("quit", command -> quit(command));
+actions.put("help", command -> { printHelp(); return false; });
+```
+
+`processCommand()` 只负责查表并执行：
+
+```java
+CommandAction action = actions.get(command.getCommandWord());
+if(action == null) {
+    System.out.println("I don't know what you mean...");
+    return false;
+}
+return action.execute(command);
+```
+
+这样加新命令只要往表里注册一行、再写一个处理方法，`processCommand()` 本身不用动。命令词列表也直接取自 `actions` 的键，传给 `Parser` 和 `CommandWords`，不会出现命令加了但 `help` 里没列出来的情况。
+
+行为上和原版一致：`help`、`go`、`quit` 的输出，以及无门、未知命令、缺少第二单词等提示都保持不变。
