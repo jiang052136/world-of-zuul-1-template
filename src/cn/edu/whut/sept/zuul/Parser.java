@@ -2,17 +2,26 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.Scanner;
 
+/**
+ * 读取用户输入并解析成命令对象。
+ */
 public class Parser
 {
     private CommandWords commands;
     private Scanner reader;
 
+    /**
+     * 创建解析器。
+     */
     public Parser()
     {
         commands = new CommandWords();
         reader = new Scanner(System.in);
     }
 
+    /**
+     * 读取一行输入，返回解析出的命令。
+     */
     public Command getCommand()
     {
         String inputLine;
@@ -39,6 +48,9 @@ public class Parser
         }
     }
 
+    /**
+     * 显示所有有效命令。
+     */
     public void showCommands()
     {
         commands.showAll();
