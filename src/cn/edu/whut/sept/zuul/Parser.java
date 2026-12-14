@@ -11,11 +11,12 @@ public class Parser
     private Scanner reader;
 
     /**
-     * 创建解析器。
+     * 用给定的命令词创建解析器。
+     * @param words 有效命令词
      */
-    public Parser()
+    public Parser(String[] words)
     {
-        commands = new CommandWords();
+        commands = new CommandWords(words);
         reader = new Scanner(System.in);
     }
 

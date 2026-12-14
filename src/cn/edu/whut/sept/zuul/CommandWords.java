@@ -5,13 +5,15 @@ package cn.edu.whut.sept.zuul;
  */
 public class CommandWords
 {
-    private static final String[] validCommands = {
-            "go", "quit", "help"
-    };
+    private String[] validCommands;
 
-    public CommandWords()
+    /**
+     * 用给定的命令词创建列表。
+     * @param commands 有效命令词
+     */
+    public CommandWords(String[] commands)
     {
-        // nothing to do at the moment...
+        validCommands = commands;
     }
 
     /**
