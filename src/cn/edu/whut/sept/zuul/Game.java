@@ -15,6 +15,7 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.ArrayList;
 
 public class Game
 {
@@ -40,6 +41,7 @@ public class Game
         actions.put("go", command -> { goRoom(command); return false; });
         actions.put("quit", command -> quit(command));
         actions.put("help", command -> { printHelp(); return false; });
+        actions.put("look", command -> { look(command); return false; });
         parser = new Parser(actions.keySet().toArray(new String[0]));
     }
 
@@ -70,6 +72,13 @@ public class Game
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+
+        outside.addItem(new Item("map", "a campus map", 1));
+        theater.addItem(new Item("ticket", "an old lecture ticket", 1));
+        pub.addItem(new Item("beer", "a bottle of beer", 3));
+        lab.addItem(new Item("laptop", "a broken laptop", 8));
+        lab.addItem(new Item("cookie", "a magic cookie", 1));
+        office.addItem(new Item("key", "an office key", 1));
 
         currentRoom = outside;  // start game outside
     }
@@ -163,6 +172,25 @@ public class Game
         else {
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
+        }
+    }
+
+    /**
+     * 执行look指令，查看当前房间及房间内的物品.
+     */
+    private void look(Command command)
+    {
+        System.out.println(currentRoom.getLongDescription());
+        ArrayList<Item> items = currentRoom.getItems();
+        if(items.isEmpty()) {
+            System.out.println("There is nothing here.");
+        }
+        else {
+            System.out.println("Items here:");
+            for(Item item : items) {
+                System.out.println("  " + item.getLongDescription());
+            }
+            System.out.println("Total weight: " + currentRoom.getTotalWeight());
         }
     }
 
