@@ -21,6 +21,7 @@ public class Game
 {
     private Parser parser;
     private Room currentRoom;
+    private ArrayList<Room> history;
     private Map<String, CommandAction> actions;
 
     /**
@@ -37,11 +38,13 @@ public class Game
     public Game()
     {
         createRooms();
+        history = new ArrayList<>();
         actions = new LinkedHashMap<>();
         actions.put("go", command -> { goRoom(command); return false; });
         actions.put("quit", command -> quit(command));
         actions.put("help", command -> { printHelp(); return false; });
         actions.put("look", command -> { look(command); return false; });
+        actions.put("back", command -> { goBack(command); return false; });
         parser = new Parser(actions.keySet().toArray(new String[0]));
     }
 
@@ -170,9 +173,23 @@ public class Game
             System.out.println("There is no door!");
         }
         else {
+            history.add(currentRoom);
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 执行back指令，回到上一个房间，可连续回退到起点.
+     */
+    private void goBack(Command command)
+    {
+        if(history.isEmpty()) {
+            System.out.println("You are already at the starting point.");
+            return;
+        }
+        currentRoom = history.remove(history.size() - 1);
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**
