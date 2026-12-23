@@ -20,7 +20,7 @@ import java.util.ArrayList;
 public class Game
 {
     private Parser parser;
-    private Room currentRoom;
+    private Player player;
     private ArrayList<Room> history;
     private Map<String, CommandAction> actions;
 
@@ -45,6 +45,10 @@ public class Game
         actions.put("help", command -> { printHelp(); return false; });
         actions.put("look", command -> { look(command); return false; });
         actions.put("back", command -> { goBack(command); return false; });
+        actions.put("take", command -> { take(command); return false; });
+        actions.put("drop", command -> { drop(command); return false; });
+        actions.put("items", command -> { showItems(command); return false; });
+        actions.put("eat", command -> { eat(command); return false; });
         parser = new Parser(actions.keySet().toArray(new String[0]));
     }
 
@@ -80,10 +84,11 @@ public class Game
         theater.addItem(new Item("ticket", "an old lecture ticket", 1));
         pub.addItem(new Item("beer", "a bottle of beer", 3));
         lab.addItem(new Item("laptop", "a broken laptop", 8));
+        lab.addItem(new Item("monitor", "a heavy monitor", 6));
         lab.addItem(new Item("cookie", "a magic cookie", 1));
         office.addItem(new Item("key", "an office key", 1));
 
-        currentRoom = outside;  // start game outside
+        player = new Player("Student", outside);  // start game outside
     }
 
     /**
@@ -114,7 +119,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -167,15 +172,15 @@ public class Game
         String direction = command.getSecondWord();
 
         // Try to leave current room.
-        Room nextRoom = currentRoom.getExit(direction);
+        Room nextRoom = player.getCurrentRoom().getExit(direction);
 
         if (nextRoom == null) {
             System.out.println("There is no door!");
         }
         else {
-            history.add(currentRoom);
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
+            history.add(player.getCurrentRoom());
+            player.setCurrentRoom(nextRoom);
+            System.out.println(player.getCurrentRoom().getLongDescription());
         }
     }
 
@@ -188,8 +193,8 @@ public class Game
             System.out.println("You are already at the starting point.");
             return;
         }
-        currentRoom = history.remove(history.size() - 1);
-        System.out.println(currentRoom.getLongDescription());
+        player.setCurrentRoom(history.remove(history.size() - 1));
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -197,8 +202,9 @@ public class Game
      */
     private void look(Command command)
     {
-        System.out.println(currentRoom.getLongDescription());
-        ArrayList<Item> items = currentRoom.getItems();
+        Room room = player.getCurrentRoom();
+        System.out.println(room.getLongDescription());
+        ArrayList<Item> items = room.getItems();
         if(items.isEmpty()) {
             System.out.println("There is nothing here.");
         }
@@ -207,8 +213,102 @@ public class Game
             for(Item item : items) {
                 System.out.println("  " + item.getLongDescription());
             }
-            System.out.println("Total weight: " + currentRoom.getTotalWeight());
+            System.out.println("Total weight: " + room.getTotalWeight());
         }
+    }
+
+    /**
+     * 执行take指令，拾取房间里的指定物品.
+     */
+    private void take(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Take what?");
+            return;
+        }
+        Room room = player.getCurrentRoom();
+        Item item = room.getItem(command.getSecondWord());
+        if(item == null) {
+            System.out.println("There is no such item here.");
+            return;
+        }
+        if(player.take(item)) {
+            room.removeItem(item);
+            System.out.println("Taken: " + item.getName());
+        }
+        else {
+            System.out.println("Too heavy to carry. Drop something first.");
+        }
+    }
+
+    /**
+     * 执行drop指令，丢下身上的指定物品或全部物品.
+     */
+    private void drop(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Drop what?");
+            return;
+        }
+        Room room = player.getCurrentRoom();
+        if(command.getSecondWord().equalsIgnoreCase("all")) {
+            for(Item item : player.dropAll()) {
+                room.addItem(item);
+            }
+            System.out.println("Dropped everything.");
+            return;
+        }
+        Item item = player.drop(command.getSecondWord());
+        if(item == null) {
+            System.out.println("You don't have that item.");
+        }
+        else {
+            room.addItem(item);
+            System.out.println("Dropped: " + item.getName());
+        }
+    }
+
+    /**
+     * 执行items指令，列出房间和玩家携带的物品及重量.
+     */
+    private void showItems(Command command)
+    {
+        Room room = player.getCurrentRoom();
+        System.out.println("Items here:");
+        for(Item item : room.getItems()) {
+            System.out.println("  " + item.getLongDescription());
+        }
+        System.out.println("Room total weight: " + room.getTotalWeight());
+        System.out.println("You are carrying:");
+        for(Item item : player.getItems()) {
+            System.out.println("  " + item.getLongDescription());
+        }
+        System.out.println("Carrying weight: " + player.getTotalWeight()
+                + " / " + player.getMaxWeight());
+    }
+
+    /**
+     * 执行eat指令，吃掉魔法饼干以提升负重上限.
+     */
+    private void eat(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Eat what?");
+            return;
+        }
+        if(!command.getSecondWord().equalsIgnoreCase("cookie")) {
+            System.out.println("You can't eat that.");
+            return;
+        }
+        Item cookie = player.getItem("cookie");
+        if(cookie == null) {
+            System.out.println("You don't have a magic cookie.");
+            return;
+        }
+        player.getItems().remove(cookie);
+        player.addMaxWeight(10);
+        System.out.println("You ate the magic cookie. Carrying limit is now "
+                + player.getMaxWeight() + ".");
     }
 
     /**

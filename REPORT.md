@@ -94,3 +94,81 @@ return action.execute(command);
 这样加新命令只要往表里注册一行、再写一个处理方法，`processCommand()` 本身不用动。命令词列表也直接取自 `actions` 的键，传给 `Parser` 和 `CommandWords`，不会出现命令加了但 `help` 里没列出来的情况。
 
 行为上和原版一致：`help`、`go`、`quit` 的输出，以及无门、未知命令、缺少第二单词等提示都保持不变。
+
+## 三、功能扩充
+
+共加了三项功能，新增 `Item` 和 `Player` 两个类：
+
+**1. 房间物品与 `look` 命令**
+
+`Item` 保存名称、描述和重量。`Room` 增加 `items` 列表，提供 `addItem`、`removeItem`、`getItem`、`getTotalWeight`。`look` 打印当前房间描述、出口、物品清单及总重量。各房间预先放了地图、票、啤酒、笔记本、显示器、魔法饼干、钥匙等物品。
+
+**2. `back` 命令**
+
+`Game` 用 `history` 列表记录走过的房间，每次成功移动前把当前房间压入。`back` 弹出上一个房间并打印描述，可连续使用直到回到起点；已在起点时给出提示。
+
+**3. `Player` 类与 `take` / `drop` / `items` / `eat` 命令**
+
+`Player` 保存姓名、当前房间、随身物品和负重上限（初始 10）。`take` 从房间拾取指定物品，超过上限时拒绝并提示；`drop 物品名` 丢下指定物品，`drop all` 全部丢回房间；`items` 同时列出房间和玩家各自的物品及重量；`eat cookie` 需先拾取实验室里的魔法饼干，吃掉后负重上限增加 10。
+
+扩充后的类图：
+
+```mermaid
+classDiagram
+    class Game {
+        -Parser parser
+        -Player player
+        -ArrayList~Room~ history
+        -Map actions
+        +play()
+        -processCommand(Command) boolean
+        -goRoom(Command)
+        -goBack(Command)
+        -look(Command)
+        -take(Command)
+        -drop(Command)
+        -showItems(Command)
+        -eat(Command)
+    }
+    class Player {
+        -String name
+        -Room currentRoom
+        -ArrayList~Item~ items
+        -int maxWeight
+        +getTotalWeight() int
+        +take(Item) boolean
+        +drop(String) Item
+        +dropAll() ArrayList
+        +addMaxWeight(int)
+    }
+    class Item {
+        -String name
+        -String description
+        -int weight
+        +getLongDescription() String
+    }
+    class Room {
+        -String description
+        -HashMap exits
+        -ArrayList~Item~ items
+        +addItem(Item)
+        +removeItem(Item)
+        +getItem(String) Item
+        +getTotalWeight() int
+    }
+    class Parser
+    class CommandWords
+    class Command
+    class Main
+
+    Game *-- Parser
+    Game *-- Player
+    Game *-- Room : history
+    Player --> Room : currentRoom
+    Player o-- Item : 携带
+    Room o-- Item : 存放
+    Room o-- Room : exits
+    Parser *-- CommandWords
+    Parser ..> Command : 创建
+    Main ..> Game : 启动
+```
