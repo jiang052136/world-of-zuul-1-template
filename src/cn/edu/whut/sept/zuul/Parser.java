@@ -1,6 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.Scanner;
+import java.io.InputStream;
 
 /**
  * 读取用户输入并解析成命令对象。
@@ -16,8 +17,18 @@ public class Parser
      */
     public Parser(String[] words)
     {
+        this(words, System.in);
+    }
+
+    /**
+     * 从指定输入流读取命令，便于测试。
+     * @param words 有效命令词
+     * @param source 输入流
+     */
+    public Parser(String[] words, InputStream source)
+    {
         commands = new CommandWords(words);
-        reader = new Scanner(System.in);
+        reader = new Scanner(source);
     }
 
     /**
