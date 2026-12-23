@@ -1,4 +1,4 @@
-# 软件工程实训任务一报告
+# 软件工程实训报告
 
 ## 一、样例工程结构
 
@@ -177,10 +177,20 @@ classDiagram
 
 测试放在 test/cn/edu/whut/sept/zuul/，用 JUnit 5 编写，共 10 个用例：
 
-- RoomTest：出口设置与描述、物品增删、按名称查找（忽略大小写）、总重量；
-- PlayerTest：拾取成功与超重拒绝、吃饼干提升负重、drop 单个和 drop all；
-- ParserTest：有效命令、未知命令、缺少第二单词、命令词校验；
-- GameTest：通过重定向标准输入输出跑完整命令流程，验证 help 命令列表、go/back 移动与回退、look/take/drop/items/eat、超重提示及非法输入提示。
+- RoomTest
+  - testExits：出口设置、查询与描述
+  - testItems：物品增删、按名称查找（忽略大小写）、总重量
+- PlayerTest
+  - testTakeAndWeightLimit：拾取成功与超重拒绝
+  - testDropAndCookie：吃饼干提升负重、drop 单个与 drop all
+- ParserTest
+  - testValidCommand：有效命令与第二单词
+  - testUnknownCommandAndNoSecondWord：未知命令、缺少第二单词
+  - testCommandWords：命令词校验
+- GameTest（重定向标准输入输出跑完整命令流程）
+  - testHelpAndMovement：help 命令列表、go 移动与 back 逐层回退
+  - testLookTakeDropAndCookie：look、take、超重提示、eat cookie、items、drop all
+  - testInvalidInput：未知命令、go 缺方向、quit 带参数的提示
 
 为便于测试，Parser 增加了一个可传入 InputStream 的重载构造，正常运行时仍使用 System.in。
 
